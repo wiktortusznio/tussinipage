@@ -1,0 +1,12 @@
+---
+// Wyświetla wartość; jeśli to brakująca informacja, pokazuje wyróżniony znacznik.
+import { TODO } from '../data/site';
+const { v } = Astro.props as { v: string };
+const parts = v.split(TODO);
+---
+{parts.map((part, i) => (
+  <>
+    {part}
+    {i < parts.length - 1 && <span class="todo">{TODO}</span>}
+  </>
+))}

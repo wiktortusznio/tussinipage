@@ -1,0 +1,94 @@
+---
+import Base from '../../layouts/Base.astro';
+import BeforeAfter from '../../components/BeforeAfter.astro';
+import Val from '../../components/Val.astro';
+import { realizacje, type Realizacja } from '../../data/realizacje';
+import { TODO } from '../../data/site';
+import { url, photoAttrs } from '../../lib/paths';
+
+export function getStaticPaths() {
+  return realizacje.map((r, i) => ({
+    params: { slug: r.slug },
+    props: { r, next: realizacje[(i + 1) % realizacje.length] },
+  }));
+}
+
+const { r, next } = Astro.props as { r: Realizacja; next: Realizacja };
+const placeText = [r.place, r.country].filter((v) => v !== TODO).join(', ');
+const title = `${r.title}${placeText ? ' – ' + placeText : ''} | Tussini`;
+const coverSrc = url(`zdjecia/${r.cover.name}-${r.cover.large ? 1400 : 800}.webp`);
+---
+<Base title={title} description={`${r.title}. ${r.lead}`} image={coverSrc}>
+  <article>
+    <header class="project-hero">
+      <div class="wrap">
+        <a class="back" href={`${url('')}#realizacje`}>← Wszystkie realizacje</a>
+        <p class="eyebrow">{r.category}</p>
+        <h1 class="display display--md">{r.title}</h1>
+        <p class="lead">{r.lead}</p>
+      </div>
+      {!r.beforeAfter && (
+        <div class="wrap">
+          <div class={`project-hero__media ${r.cover.large ? '' : 'project-hero__media--small'}`}>
+            <img {...photoAttrs(r.cover, '(min-width: 1200px) 1140px, 100vw')} fetchpriority="high" decoding="async" />
+          </div>
+        </div>
+      )}
+    </header>
+
+    <section class="section section--tight">
+      <div class="wrap split split--project">
+        <dl class="facts-list reveal">
+          {r.facts.map((f) => (
+            <div>
+              <dt>{f.label}</dt>
+              <dd><Val v={f.value} /></dd>
+            </div>
+          ))}
+        </dl>
+
+        <div class="prose">
+          {r.beforeAfter && (
+            <div class="reveal prose__ba">
+              <BeforeAfter before={r.beforeAfter.before} after={r.beforeAfter.after} />
+            </div>
+          )}
+          {r.sections.map((s) => (
+            <section class="reveal">
+              <h2 class="h3">{s.heading}</h2>
+              {s.paragraphs.map((p) => <p><Val v={p} /></p>)}
+            </section>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {r.gallery.length > 0 && (
+      <section class="section section--stone section--tight" aria-label="Galeria">
+        <div class="wrap">
+          <div class="gallery">
+            {r.gallery.map((p) => (
+              <figure class="gallery__item reveal">
+                <a href={url(`zdjecia/${p.name}-${p.large ? 1400 : 800}.webp`)} target="_blank" rel="noopener">
+                  <img {...photoAttrs(p, '(min-width: 900px) 540px, 92vw')} loading="lazy" decoding="async" />
+                </a>
+                <figcaption class="caption">{p.alt}</figcaption>
+              </figure>
+            ))}
+          </div>
+          {r.credit && <p class="muted small"><Val v={r.credit} /></p>}
+        </div>
+      </section>
+    )}
+
+    <section class="section section--tight">
+      <div class="wrap next">
+        <a class="next__link" href={url(`realizacje/${next.slug}`)}>
+          <span class="eyebrow">Następna realizacja</span>
+          <span class="next__title">{next.title} →</span>
+        </a>
+        <a class="btn btn--dark" href={`${url('')}#kontakt`}>Zapytaj o podobne prace</a>
+      </div>
+    </section>
+  </article>
+</Base>

@@ -1,0 +1,179 @@
+---
+import Base from '../layouts/Base.astro';
+import BeforeAfter from '../components/BeforeAfter.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Val from '../components/Val.astro';
+import { site, services, countries } from '../data/site';
+import { realizacje } from '../data/realizacje';
+import { url, photoAttrs } from '../lib/paths';
+
+const hero = realizacje.find((r) => r.slug === 'nagrobek-obelisk')!;
+const ba = hero.beforeAfter!;
+const roman = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+---
+<Base
+  title="Tussini – konserwacja zabytków kamiennych, pomników i nagrobków | Radosław Tusznio"
+  image={url('zdjecia/obelisk-po-1400.webp')}
+>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero__glow" aria-hidden="true"></div>
+    <div class="wrap hero__inner">
+      <div class="hero__text">
+        <p class="eyebrow">Pracownia konserwacji dzieł sztuki · od {site.since}</p>
+        <h1 class="display">
+          Konserwacja zabytków <em>z kamienia</em> i&nbsp;cegły
+        </h1>
+        <p class="lead">
+          Pracownię prowadzi {site.owner}, {site.ownerRole}. Konserwujemy zabytki kamienne
+          i ceglane, detale architektoniczne, pomniki i nagrobki. Wykonujemy rekonstrukcje
+          historyczne i archeologiczne oraz prace tynkarskie i sztukatorskie.
+        </p>
+        <div class="hero__cta">
+          <a class="btn btn--dark" href="#kontakt">Zapytaj o wycenę</a>
+          <a class="btn btn--ghost" href="#realizacje">Zobacz realizacje</a>
+        </div>
+      </div>
+
+      <figure class="hero__figure">
+        <div class="arch">
+          <img
+            {...photoAttrs(hero.cover, '(min-width: 900px) 440px, 80vw')}
+            fetchpriority="high"
+            decoding="async"
+          />
+        </div>
+        <figcaption class="caption">Nagrobek w formie obelisku po konserwacji</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- PASEK FAKTÓW -->
+  <section class="facts wrap" aria-label="W skrócie">
+    <div class="facts__item">
+      <span class="facts__num">{site.since}</span>
+      <span class="facts__label">rok założenia pracowni</span>
+    </div>
+    <div class="facts__item">
+      <span class="facts__num">{countries.length}</span>
+      <span class="facts__label">krajów realizacji: {countries.join(', ')}</span>
+    </div>
+    <div class="facts__item">
+      <span class="facts__num facts__num--word">{site.city}</span>
+      <span class="facts__label">siedziba działalności</span>
+    </div>
+  </section>
+
+  <!-- PRACOWNIA -->
+  <section id="pracownia" class="section">
+    <div class="wrap split">
+      <div class="reveal">
+        <p class="eyebrow">Pracownia</p>
+        <h2 class="h2">Rzemiosło konserwatora, ręka rzeźbiarza</h2>
+        <p>
+          {site.owner} jest dyplomowanym konserwatorem dzieł sztuki i rzeźbiarzem. Od {site.since} roku
+          prowadzi własną pracownię w Skarżysku-Kamiennej. Pracował przy obiektach w Polsce, Czechach
+          i Luksemburgu, a także przy projektach zagranicznych: na cmentarzu w Raszkowie w Mołdawii
+          i w Ptolemais w Libii.
+        </p>
+        <p class="muted small">Wykształcenie i uprawnienia: <Val v={site.education} /></p>
+      </div>
+      <figure class="reveal pebble">
+        <img
+          {...photoAttrs(
+            { name: 'obelisk-detal', alt: 'Płaskorzeźba anioła na odnowionym nagrobku w formie obelisku', width: 620, height: 465 },
+            '(min-width: 900px) 520px, 92vw'
+          )}
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
+    </div>
+  </section>
+
+  <!-- USŁUGI -->
+  <section id="uslugi" class="section section--stone">
+    <div class="wrap">
+      <div class="reveal section__head">
+        <p class="eyebrow">Usługi</p>
+        <h2 class="h2">Zakres prac</h2>
+      </div>
+      <ol class="services">
+        {services.map((s, i) => (
+          <li class="services__item reveal" id={s.anchor}>
+            <span class="services__num">{roman[i]}</span>
+            <span class="services__title">{s.title}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="muted small reveal">Szczegółowy opis każdej usługi: <span class="todo">[DO UZUPEŁNIENIA]</span></p>
+    </div>
+  </section>
+
+  <!-- PRZED / PO -->
+  <section class="section">
+    <div class="wrap split split--center">
+      <div class="reveal">
+        <p class="eyebrow">Przed i po</p>
+        <h2 class="h2">Kamień odzyskuje czytelność</h2>
+        <p>Przesuń suwak, aby porównać stan nagrobka przed konserwacją i po jej zakończeniu.</p>
+        <a class="link" href={url(`realizacje/${hero.slug}`)}>Zobacz realizację</a>
+      </div>
+      <div class="reveal">
+        <BeforeAfter before={ba.before} after={ba.after} />
+      </div>
+    </div>
+  </section>
+
+  <!-- REALIZACJE -->
+  <section id="realizacje" class="section section--stone">
+    <div class="wrap">
+      <div class="reveal section__head">
+        <p class="eyebrow">Realizacje</p>
+        <h2 class="h2">Wybrane prace</h2>
+      </div>
+      <div class="cards">
+        {realizacje.map((r, i) => (
+          <a class={`card reveal ${i === 0 ? 'card--wide' : ''}`} href={url(`realizacje/${r.slug}`)}>
+            <div class="card__media">
+              <img
+                {...photoAttrs(r.cover, i === 0 ? '(min-width: 900px) 1100px, 92vw' : '(min-width: 900px) 540px, 92vw')}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="card__body">
+              <p class="card__meta">{r.category}</p>
+              <h3 class="card__title">{r.title}</h3>
+              <p class="card__place">
+                <Val v={r.place} />, <Val v={r.country} />
+              </p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- KONTAKT -->
+  <section id="kontakt" class="section">
+    <div class="wrap split split--contact">
+      <div class="reveal">
+        <p class="eyebrow">Kontakt</p>
+        <h2 class="h2">Porozmawiajmy o&nbsp;Państwa obiekcie</h2>
+        <p>
+          Zapraszamy konserwatorów zabytków, samorządy, parafie, instytucje i właścicieli obiektów.
+          Najszybciej skontaktują się Państwo telefonicznie.
+        </p>
+        <a class="phone-big" href={site.phoneHref}>{site.phone}</a>
+        <p class="muted small">
+          E-mail: <Val v={site.email} /><br />
+          {site.city} · pracownia nie prowadzi punktu obsługi klienta
+        </p>
+      </div>
+      <div class="reveal">
+        <ContactForm />
+      </div>
+    </div>
+  </section>
+</Base>

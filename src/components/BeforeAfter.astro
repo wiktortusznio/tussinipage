@@ -1,0 +1,31 @@
+---
+// Porównanie „przed / po” z suwakiem.
+import type { Photo } from '../data/realizacje';
+import { photoAttrs } from '../lib/paths';
+const { before, after } = Astro.props as { before: Photo; after: Photo };
+const sizes = '(min-width: 900px) 520px, 92vw';
+---
+<figure class="ba" style="--pos: 50%">
+  <img {...photoAttrs(after, sizes)} loading="lazy" decoding="async" class="ba__img" />
+  <div class="ba__before" aria-hidden="true">
+    <img {...photoAttrs(before, sizes)} loading="lazy" decoding="async" class="ba__img" />
+  </div>
+  <span class="ba__label ba__label--l">Przed</span>
+  <span class="ba__label ba__label--r">Po</span>
+  <span class="ba__handle" aria-hidden="true"></span>
+  <input
+    class="ba__range"
+    type="range"
+    min="0"
+    max="100"
+    value="50"
+    aria-label="Przesuń, aby porównać stan przed i po konserwacji"
+  />
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.ba').forEach((fig) => {
+    const range = fig.querySelector<HTMLInputElement>('.ba__range');
+    range?.addEventListener('input', () => fig.style.setProperty('--pos', range.value + '%'));
+  });
+</script>

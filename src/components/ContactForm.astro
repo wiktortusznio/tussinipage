@@ -1,0 +1,89 @@
+---
+import { site, services } from '../data/site';
+---
+<form class="form" id="formularz" data-key={site.web3formsKey} novalidate>
+  <input type="hidden" name="subject" value="Zapytanie ze strony Tussini" />
+  <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" />
+
+  <div class="field">
+    <label for="f-name">Imię i nazwisko lub instytucja</label>
+    <input id="f-name" name="name" type="text" autocomplete="name" required />
+  </div>
+  <div class="field-row">
+    <div class="field">
+      <label for="f-email">E-mail</label>
+      <input id="f-email" name="email" type="email" autocomplete="email" required />
+    </div>
+    <div class="field">
+      <label for="f-phone">Telefon <span class="opt">(opcjonalnie)</span></label>
+      <input id="f-phone" name="phone" type="tel" autocomplete="tel" />
+    </div>
+  </div>
+  <div class="field-row">
+    <div class="field">
+      <label for="f-type">Rodzaj prac</label>
+      <select id="f-type" name="rodzaj">
+        <option value="">Wybierz…</option>
+        {services.map((s) => <option>{s.title}</option>)}
+        <option>Inne</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-place">Miejscowość obiektu</label>
+      <input id="f-place" name="miejscowosc" type="text" />
+    </div>
+  </div>
+  <div class="field">
+    <label for="f-msg">Opis obiektu i potrzeb</label>
+    <textarea id="f-msg" name="message" rows="5" required></textarea>
+  </div>
+  <label class="consent">
+    <input type="checkbox" name="zgoda" required />
+    <span>
+      Wyrażam zgodę na przetwarzanie moich danych w celu odpowiedzi na zapytanie.
+      Administrator danych i polityka prywatności: <span class="todo">[DO UZUPEŁNIENIA]</span>
+    </span>
+  </label>
+
+  <button class="btn btn--dark" type="submit">Wyślij zapytanie</button>
+  <p class="form__status" role="status" aria-live="polite"></p>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#formularz');
+  const status = form?.querySelector<HTMLElement>('.form__status');
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form || !status) return;
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+    const key = form.dataset.key;
+    if (!key) {
+      status.className = 'form__status is-info';
+      status.textContent =
+        'To wersja demonstracyjna – formularz jeszcze nie wysyła wiadomości. Prosimy o kontakt telefoniczny: 665 208 000.';
+      return;
+    }
+    const data = Object.fromEntries(new FormData(form));
+    status.className = 'form__status';
+    status.textContent = 'Wysyłanie…';
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ ...data, access_key: key }),
+      });
+      const json = await res.json();
+      if (!json.success) throw new Error();
+      form.reset();
+      status.className = 'form__status is-ok';
+      status.textContent = 'Dziękujemy. Odpowiemy najszybciej, jak to możliwe.';
+    } catch {
+      status.className = 'form__status is-error';
+      status.textContent = 'Nie udało się wysłać wiadomości. Prosimy zadzwonić: 665 208 000.';
+    }
+  });
+</script>

@@ -1,0 +1,17 @@
+---
+// Znak Tussini odtworzony wektorowo z pliku LOGO.jpg (pionowe pasy).
+const { size = 28, withText = true } = Astro.props as { size?: number; withText?: boolean };
+---
+<span class="logo">
+  <svg viewBox="0 0 222 261" height={size} aria-hidden="true">
+    <g fill="var(--red)">
+      <rect x="0" width="66" height="261" />
+      <rect x="93" width="39" height="261" />
+      <rect x="149" width="24" height="261" />
+      <rect x="185" width="12" height="261" />
+      <rect x="204" width="8" height="261" />
+      <rect x="220" width="2" height="261" />
+    </g>
+  </svg>
+  {withText && <span class="logo__text">TUSSINI</span>}
+</span>
